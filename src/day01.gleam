@@ -4,7 +4,6 @@ import gleam/int
 import gleam/list
 import gleam/option.{None, Some}
 import gleam/order.{type Order}
-import gleam/result
 import gleam/string
 
 pub fn main() {
@@ -14,57 +13,38 @@ pub fn main() {
 }
 
 pub fn part1(input: String) -> Int {
-  input
-  |> string.split(on: "\n")
-  |> list.map(int.parse)
-  |> result.values
-  |> count
-  |> top_n(3, fn(a, b) { int.compare(b, a) })
-  |> list.fold(1, fn(a, b) { a * b })
+  solve(input, order.negate)
 }
 
 pub fn part2(input: String) -> Int {
+  solve(input, fn(a) { a })
+}
+
+fn solve(input: String, order: fn(Order) -> Order) -> Int {
+  input
+  |> parse
+  |> frequencies
+  |> list.sort(by: fn(a, b) { int.compare(a.1, b.1) |> order })
+  |> list.take(up_to: 3)
+  |> list.fold(1, fn(a, b) { a * b.0 })
+}
+
+fn parse(input: String) -> List(Int) {
   input
   |> string.split(on: "\n")
-  |> list.map(int.parse)
-  |> result.values
-  |> count
-  |> top_n(3, int.compare)
-  |> list.fold(1, fn(a, b) { a * b })
+  |> list.filter_map(fn(line) { line |> string.trim |> int.parse })
 }
 
-pub fn count(values: List(key)) -> dict.Dict(key, Int) {
-  count_loop(dict.new(), values)
-}
-
-fn count_loop(
-  acc: dict.Dict(key, Int),
-  values: List(key),
-) -> dict.Dict(key, Int) {
-  let increment = fn(x) {
-    case x {
-      Some(i) -> i + 1
-      None -> 0
-    }
-  }
-
-  case values {
-    [] -> acc
-    [first, ..rest] -> {
-      dict.upsert(acc, first, increment)
-      |> count_loop(rest)
-    }
-  }
-}
-
-pub fn top_n(
-  values: dict.Dict(key, Int),
-  n: Int,
-  comp: fn(Int, Int) -> Order,
-) -> List(key) {
+fn frequencies(values: List(key)) -> List(#(key, Int)) {
   values
+  |> list.fold(dict.new(), fn(acc, v) {
+    fn(v) {
+      case v {
+        Some(i) -> i + 1
+        None -> 1
+      }
+    }
+    |> dict.upsert(acc, v, _)
+  })
   |> dict.to_list
-  |> list.sort(by: fn(a, b) { comp(a.1, b.1) })
-  |> list.take(up_to: n)
-  |> list.map(fn(pair) { pair.0 })
 }
