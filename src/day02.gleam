@@ -10,6 +10,7 @@ pub fn main() {
   let assert Ok(data) = aoc_2026.read_day(2)
   echo part1(data)
   echo part2(data)
+  echo part2_extra_greedy(data)
 }
 
 pub fn part1(input: String) -> Int {
@@ -30,6 +31,14 @@ pub fn part2(input: String) -> Int {
     }
   })
   |> walk
+}
+
+// This only works when some specific condition regarding the existence of each color is met
+pub fn part2_extra_greedy(input: String) -> Int {
+  input
+  |> parse_input
+  |> list.length
+  |> fn(l) { l * 6 - 5 }
 }
 
 const pattern = "roygbv"

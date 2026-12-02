@@ -29,3 +29,15 @@ pub fn part2_2_test() {
 pub fn part2_3_test() {
   assert day02.part2("roygbvroygbvroygbv") == 103
 }
+
+pub fn part2_extra_greedy_1_test() {
+  assert day02.part2_extra_greedy("vrvbvg") == 33
+}
+
+pub fn part2_extra_greedy_2_test() {
+  assert day02.part2_extra_greedy("groovyyoyo") == 55
+}
+
+pub fn part2_extra_greedy_3_test() {
+  assert day02.part2_extra_greedy("roygbvroygbvroygbv") == 103
+}
