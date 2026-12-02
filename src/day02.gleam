@@ -4,6 +4,7 @@ import gleam/int
 import gleam/list
 import gleam/order
 import gleam/pair
+import gleam/result
 import gleam/string
 
 pub fn main() {
@@ -33,12 +34,20 @@ pub fn part2(input: String) -> Int {
   |> walk
 }
 
-// This only works when some specific condition regarding the existence of each color is met
 pub fn part2_extra_greedy(input: String) -> Int {
-  input
-  |> parse_input
+  let steps =
+    input
+    |> parse_input
+
+  let end_color =
+    steps
+    |> list.filter(fn(n) { n != 0 })
+    |> list.reduce(int.min)
+    |> result.unwrap(6)
+
+  steps
   |> list.length
-  |> fn(l) { l * 6 - 5 }
+  |> fn(l) { l * 6 - 6 + end_color }
 }
 
 const pattern = "roygbv"
