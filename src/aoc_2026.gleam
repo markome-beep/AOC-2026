@@ -1,5 +1,6 @@
 import gleam/int
 import gleam/io
+import gleam/list
 import gleam/string
 import simplifile.{type FileError}
 
@@ -17,4 +18,14 @@ pub fn read_day(day: Int) -> Result(String, FileError) {
   echo filepath
 
   simplifile.read(from: filepath)
+}
+
+pub fn echo_ints(numbers: List(Int)) -> List(Int) {
+  let formatted =
+    numbers
+    |> list.map(int.to_string)
+    |> string.join(", ")
+
+  io.println("[" <> formatted <> "]")
+  numbers
 }
