@@ -3,6 +3,7 @@ import gleam/dict.{type Dict}
 import gleam/int
 import gleam/list
 import gleam/order
+import gleam/pair
 import gleam/string
 
 pub fn main() {
@@ -51,7 +52,7 @@ fn parse_input(input: String) -> List(Int) {
 }
 
 fn walk(prog: List(Int)) -> Int {
-  list.fold(prog, #(0, 0), fn(acc, v) {
-    #(v, acc.1 + { v - acc.0 + 5 } % 6 + 1)
-  }).1
+  prog
+  |> list.fold(#(0, 0), fn(acc, v) { #(v, acc.1 + { v - acc.0 + 5 } % 6 + 1) })
+  |> pair.second
 }
