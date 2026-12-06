@@ -3,7 +3,7 @@ import gleam/int
 import gleam/list
 import gleam/option.{Some}
 import gleam/regexp.{Match}
-import gleam/set
+import gleam/set.{type Set}
 import gleam/string
 
 pub fn main() {
@@ -15,34 +15,25 @@ pub fn main() {
 pub fn part1(input: String) -> Int {
   let commands = input |> parse
 
-  let possible_times =
-    commands
-    |> list.fold(set.new(), fn(acc, button) {
-      acc |> set.insert(press(0, button))
-    })
-
-  let possible_times =
-    commands
-    |> tuples(2)
-    |> list.fold(possible_times, fn(acc, buttons) {
-      acc |> set.insert(run(buttons))
-    })
-
-  let possible_times =
-    commands
-    |> tuples(3)
-    |> list.fold(possible_times, fn(acc, buttons) {
-      acc |> set.insert(run(buttons))
-    })
-
-  possible_times
+  set.from_list([0])
+  |> step(commands)
+  |> step(commands)
+  |> step(commands)
   |> set.to_list
   |> list.reduce(int.add)
   |> aoc_2026.unwrap_panic
 }
 
-pub fn part2(_input: String) -> Int {
-  0
+pub fn part2(input: String) -> Int {
+  let commands = input |> parse
+
+  set.from_list([0])
+  |> until_stable(fn(times) {
+    step(times, commands) |> set.filter(fn(time) { time <= 9999 })
+  })
+  |> set.to_list
+  |> list.reduce(int.add)
+  |> aoc_2026.unwrap_panic
 }
 
 type Command {
@@ -96,13 +87,8 @@ fn parse(input: String) -> List(Command) {
   })
 }
 
-fn run(buttons: List(Command)) -> Int {
-  buttons
-  |> list.fold(0, fn(acc, button) { press(acc, button) })
-}
-
-fn press(curr: Int, button: Command) -> Int {
-  case button {
+fn press(curr: Int, btn: Command) -> Int {
+  case btn {
     Num(n) -> curr * 10 + n
     Mul(n) -> curr * n
     Div(n) -> curr / n
@@ -121,13 +107,16 @@ fn press(curr: Int, button: Command) -> Int {
   }
 }
 
-pub fn tuples(items: List(a), k: Int) -> List(List(a)) {
-  case k {
-    k if k <= 0 -> [[]]
-    _ -> {
-      use x <- list.flat_map(items)
-      use rest <- list.map(tuples(items, k - 1))
-      [x, ..rest]
-    }
+fn step(times: Set(Int), btns: List(Command)) -> Set(Int) {
+  use acc, x <- set.fold(times, set.new())
+  use acc, y <- list.fold(btns, acc)
+  set.insert(acc, press(x, y))
+}
+
+fn until_stable(x: a, f: fn(a) -> a) -> a {
+  let next = f(x)
+  case next == x {
+    True -> x
+    False -> until_stable(next, f)
   }
 }
