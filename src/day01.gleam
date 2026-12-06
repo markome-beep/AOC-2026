@@ -36,15 +36,13 @@ fn parse(input: String) -> List(Int) {
 }
 
 fn frequencies(values: List(key)) -> List(#(key, Int)) {
-  values
-  |> list.fold(dict.new(), fn(acc, v) {
-    fn(v) {
-      case v {
-        Some(i) -> i + 1
-        None -> 1
-      }
+  {
+    use acc, v <- list.fold(values, dict.new())
+    use v <- dict.upsert(acc, v)
+    case v {
+      Some(i) -> i + 1
+      None -> 1
     }
-    |> dict.upsert(acc, v, _)
-  })
+  }
   |> dict.to_list
 }

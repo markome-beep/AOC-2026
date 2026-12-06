@@ -15,16 +15,15 @@ pub fn part1(input: String) -> Int {
   let forest = input |> parse
   let max_square = int.min(forest.height, forest.width)
 
-  int.range(1, max_square, 0, fn(acc, square) {
-    acc
-    + {
-      all_coord_range(#(forest.width - square, forest.height - square))
-      |> list.filter(fn(p) { get(forest, p) |> aoc_2026.unwrap_panic })
-      |> list.fold(0, fn(acc, p) {
-        acc + { check(forest, p, square) |> aoc_2026.bool_to_int }
-      })
-    }
-  })
+  use acc, square <- int.range(1, max_square, 0)
+  acc
+  + {
+    all_coord_range(#(forest.width - square, forest.height - square))
+    |> list.filter(fn(p) { get(forest, p) |> aoc_2026.unwrap_panic })
+    |> list.fold(0, fn(acc, p) {
+      acc + { check(forest, p, square) |> aoc_2026.bool_to_int }
+    })
+  }
 }
 
 pub fn part2(input: String) -> Int {
@@ -105,11 +104,9 @@ pub fn coord_range(
   let #(x1, y1) = start
   let #(x2, y2) = end
 
-  int.range(from: x1, to: x2, with: [], run: fn(acc, x) {
-    int.range(from: y1, to: y2, with: acc, run: fn(inner_acc, y) {
-      [#(x, y), ..inner_acc]
-    })
-  })
+  use acc, x <- int.range(from: x1, to: x2, with: [])
+  use acc, y <- int.range(from: y1, to: y2, with: acc)
+  [#(x, y), ..acc]
 }
 
 fn all_coord_range(to end: #(Int, Int)) {
