@@ -14,7 +14,6 @@ pub fn main() {
 
 pub fn part1(input: String) -> Int {
   let map = input |> parse
-  echo map |> dict.size
   find_center(map, corners(map))
 }
 

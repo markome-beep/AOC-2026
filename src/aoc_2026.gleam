@@ -50,3 +50,11 @@ pub fn bool_to_int(b: Bool) -> Int {
     False -> 0
   }
 }
+
+pub fn until_stable(x: a, f: fn(a) -> a) -> a {
+  let next = f(x)
+  case next == x {
+    True -> x
+    False -> until_stable(next, f)
+  }
+}

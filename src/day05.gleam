@@ -28,7 +28,7 @@ pub fn part2(input: String) -> Int {
   let commands = input |> parse
 
   set.from_list([0])
-  |> until_stable(fn(times) {
+  |> aoc_2026.until_stable(fn(times) {
     step(times, commands) |> set.filter(fn(time) { time <= 9999 })
   })
   |> set.to_list
@@ -111,12 +111,4 @@ fn step(times: Set(Int), btns: List(Command)) -> Set(Int) {
   use acc, x <- set.fold(times, set.new())
   use acc, y <- list.fold(btns, acc)
   set.insert(acc, press(x, y))
-}
-
-fn until_stable(x: a, f: fn(a) -> a) -> a {
-  let next = f(x)
-  case next == x {
-    True -> x
-    False -> until_stable(next, f)
-  }
 }
